@@ -1,1 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#684d55">
+  <title>Our Prayer Room | Our Little World</title>
+  <link rel="stylesheet" href="faith-room.css">
+   <link rel="icon" type="image/svg+xml" href="./favicon/favicon.ico">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="Our Little World home">
+      <span class="brand-mark">♡</span>
+      <span>Our Little World <small>FAITH &amp; PRAYERS</small></span>
+    </a>
+    <div class="top-actions">
+      <div class="notification-wrap" id="notificationWrap" hidden>
+        <button class="bell-button" id="bellButton" type="button" aria-label="Notifications" aria-expanded="false">
+          <span aria-hidden="true">🔔</span>
+          <span class="notification-count" id="notificationCount" hidden>0</span>
+        </button>
+        <section class="notification-panel" id="notificationPanel" hidden>
+          <div class="panel-heading">
+            <strong>Notifications</strong>
+            <button class="text-button" id="markAllReadButton" type="button">Mark all read</button>
+          </div>
+          <div id="notificationList" class="notification-list">
+            <p class="muted small">No notifications yet.</p>
+          </div>
+        </section>
+      </div>
+      <span id="signedInLabel" class="signed-in-label" hidden></span>
+      <button class="button button-quiet button-small" id="signOutButton" type="button" hidden>Sign out</button>
+    </div>
+  </header>
 
+  <main class="page-shell">
+    <section class="intro">
+      <p class="eyebrow">A QUIET PLACE FOR TWO HEARTS</p>
+      <h1>Growing together in faith.</h1>
+      <h2>Raul+Sua=00❤️</h2>
+      <p class="intro-copy">A private space to share prayer requests, Bible reflections, gratitude, testimonies, and words of encouragement.</p>
+      <div class="verse-card">
+        <span class="verse-mark">“</span>
+        <p>For where two or three gather in my name, there am I with them.</p>
+        <span class="verse-reference">MATTHEW 18:20</span>
+      </div>
+    </section>
+
+    <section class="auth-card" id="authSection">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">OUR SHARED SPACE</p>
+          <h2>Sign in to enter</h2>
+          <p class="muted">Use your own account. Only the two of us have access to enter this prayer room.</p>
+        </div>
+      </div>
+      <form id="authForm" class="auth-form">
+        <label>Email address
+          <input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com">
+        </label>
+        <label>Password
+          <input id="authPassword" type="password" autocomplete="current-password" minlength="6" required placeholder="At least 6 characters">
+        </label>
+        <div class="auth-buttons">
+          <button class="button" type="submit" id="signInButton">Sign in</button>
+          <button class="button button-outline" type="button" id="signUpButton">Create account</button>
+        </div>
+        <p class="form-hint" id="authMessage" role="status">If you create a new account, check your email if confirmation is enabled in Supabase.</p>
+      </form>
+    </section>
+
+    <section id="roomSection" hidden>
+      <div class="room-welcome">
+        <div>
+          <p class="eyebrow">OUR PRAYER JOURNAL</p>
+          <h2>Share what is on your heart.</h2>
+          <p class="muted">Post a request, celebrate an answered prayer, share a verse, or simply leave a message.</p>
+        </div>
+        <span class="heart-decoration" aria-hidden="true">♡</span>
+      </div>
+
+      <section class="composer card">
+        <form id="entryForm">
+          <div class="form-grid">
+            <label>What would you like to share?
+              <select id="entryType" required>
+                <option value="prayer">Prayer request</option>
+                <option value="bible_reflection">Bible reflection</option>
+                <option value="gratitude">Gratitude</option>
+                <option value="testimony">Testimony</option>
+                <option value="message">Personal message</option>
+              </select>
+            </label>
+            <label>Your name
+              <input id="authorName" type="text" maxlength="60" placeholder="Your name (e.g. Raul)" required>
+            </label>
+          </div>
+          <label>Title
+            <input id="entryTitle" type="text" maxlength="120" required placeholder="Give your post a title">
+          </label>
+          <label>Your thoughts
+            <textarea id="entryContent" rows="5" maxlength="8000" required placeholder="Write your prayer request, reflection, gratitude, or message..."></textarea>
+          </label>
+          <label> Bible verse reference <span class="optional">(optional)</span>
+            <input id="verseReference" type="text" maxlength="120" placeholder="e.g. Philippians 4:6–7">
+          </label>
+          <div class="form-footer">
+            <span class="muted small">Share honestly and respond to each other with kindness.</span>
+            <button class="button" type="submit" id="publishButton">Share with us ♡</button>
+          </div>
+          <p class="form-hint" id="entryMessage" role="status"></p>
+        </form>
+      </section>
+
+      <div class="wall-heading">
+        <div>
+          <p class="eyebrow">THE THINGS WE SHARE</p>
+          <h2>Our prayer wall</h2>
+        </div>
+        <button class="button button-outline button-small" id="refreshButton" type="button">Refresh</button>
+      </div>
+
+      <div id="feed" class="feed" aria-live="polite">
+        <div class="loading-card">Loading your shared prayer room…</div>
+      </div>
+      <p id="feedMessage" class="form-hint" role="status"></p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>“Encourage one another and build each other up.”</p>
+    <span>1 Thessalonians 5:11 · Made with love ♡</span>
+  </footer>
+<script type="module" src="./faith-room.js"></script>
+</body>
+</html>

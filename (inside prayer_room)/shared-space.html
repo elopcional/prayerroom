@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#684d55">
+  <title>Our Shared Space | Our Little World</title>
+  <link rel="stylesheet" href="./shared-space.css">
+    <link rel="icon" type="image/svg+xml" href="./favicon/favicon.ico">
+</head>
+<body>
+  <header class="app-topbar">
+    <a class="brand" href="./shared-space.html" aria-label="Our Little World dashboard">
+      <span class="brand-mark">♡</span>
+      <span>Our Little World <small>JUST FOR US TWO</small></span>
+    </a>
+    <div class="top-actions">
+      <div class="notification-wrap" id="notificationWrap">
+        <button class="bell-button" id="bellButton" type="button" aria-label="Open notifications" aria-expanded="false">
+          <span aria-hidden="true">♧</span>
+          <span class="notification-count" id="notificationCount" hidden>0</span>
+        </button>
+        <section class="notification-panel" id="notificationPanel" hidden>
+          <div class="panel-heading">
+            <strong>Notifications</strong>
+            <button class="text-button" id="markAllReadButton" type="button">Mark all read</button>
+          </div>
+          <div id="notificationList" class="notification-list">
+            <p class="muted small">Loading notifications…</p>
+          </div>
+        </section>
+      </div>
+      <span id="signedInLabel" class="signed-in-label">Loading…</span>
+      <button class="button button-quiet button-small" id="signOutButton" type="button">Sign out</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="sidebar">
+      <div class="sidebar-profile">
+      <div class="avatar" id="sidebarAvatar">♡</div>
+        <div><strong id="profileName">Our space</strong><span id="profileEmail">Private dashboard</span></div>
+      </div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <button class="nav-item active" data-view="home"><span>⌂</span> Home</button>
+        <button class="nav-item" data-view="posts"><span>✎</span> Our Posts</button>
+        <button class="nav-item" data-view="prayers"><span>♡</span> Prayer Room</button>
+        <button class="nav-item" data-view="memories"><span>▧</span> Our Memories</button>
+        <button class="nav-item" data-view="notifications"><span>♧</span> Notifications</button>
+        <button class="nav-item" data-view="profile"><span>○</span> Our Profile</button>
+      </nav>
+      <div class="sidebar-verse">
+        <span>“</span>
+        <p>Two are better than one, because they have a good reward for their toil.</p>
+        <small>ECCLESIASTES 4:9</small>
+      </div>
+    </aside>
+
+    <section class="main-content">
+      <div class="mobile-nav" aria-label="Mobile navigation">
+        <button class="nav-item active" data-view="home">Home</button>
+        <button class="nav-item" data-view="posts">Posts</button>
+        <button class="nav-item" data-view="prayers">Prayers</button>
+        <button class="nav-item" data-view="memories">Memories</button>
+        <button class="nav-item" data-view="notifications">Alerts</button>
+        <button class="nav-item" data-view="profile">Profile</button>
+      </div>
+
+      <section class="view active" id="view-home">
+        <div class="welcome-banner">
+          <div>
+            <p class="eyebrow">OUR LITTLE WORLD · OUR PRIVATE SPACE</p>
+            <h1>Welcome home, <span id="welcomeName">Babe</span> ♡</h1>
+            <p>A little place for us to share life, faith, and the moments that matter.</p>
+          </div>
+          <div class="welcome-heart" aria-hidden="true">♡</div>
+        </div>
+
+        <div class="quick-grid">
+          <button class="quick-card" data-go="posts"><span class="quick-icon">✎</span><strong>Share a thought</strong><small>Write something for us</small></button>
+          <button class="quick-card" data-go="prayers"><span class="quick-icon">♡</span><strong>Prayer journal</strong><small>Pray and grow together</small></button>
+          <button class="quick-card" data-go="memories"><span class="quick-icon">▧</span><strong>Our memories</strong><small>Keep special moments close</small></button>
+        </div>
+
+        <div class="section-title-row">
+          <div><p class="eyebrow">A LITTLE OF EVERYTHING</p><h2>Recent activity</h2></div>
+          <button class="text-button" data-go="posts">See all posts →</button>
+        </div>
+        <div id="homeFeed" class="post-list"><div class="loading-card">Loading your shared space…</div></div>
+      </section>
+
+      <section class="view" id="view-posts">
+        <div class="page-heading">
+          <p class="eyebrow">LIFE, THOUGHTS & LITTLE NOTES</p>
+          <h1>Our Posts</h1>
+          <p>Share a thought, a message, a small victory, or anything you want the other to know.</p>
+        </div>
+        <section class="composer card">
+          <form id="entryForm">
+            <div class="form-grid">
+              <label>What would you like to share?
+                <select id="entryType" required>
+                  <option value="message">Personal message</option>
+                  <option value="prayer">Prayer request</option>
+                  <option value="bible_reflection">Bible reflection</option>
+                  <option value="gratitude">Gratitude</option>
+                  <option value="testimony">Testimony</option>
+                </select>
+              </label>
+              <label>Your name
+                <input id="authorName" type="text" maxlength="60" placeholder="Your name" required>
+              </label>
+            </div>
+            <label>Title
+              <input id="entryTitle" type="text" maxlength="120" required placeholder="Give your post a title">
+            </label>
+            <label>Your thoughts
+              <textarea id="entryContent" rows="5" maxlength="8000" required placeholder="Write what's on your heart…"></textarea>
+            </label>
+            <label>Bible verse reference <span class="optional">(optional)</span>
+              <input id="verseReference" type="text" maxlength="120" placeholder="e.g. Philippians 4:6–7">
+            </label>
+            <div class="form-footer">
+              <span class="muted small">A kind word can make someone's day. ♡</span>
+              <button class="button" type="submit" id="publishButton">Share with us ♡</button>
+            </div>
+            <p class="form-hint" id="entryMessage" role="status"></p>
+          </form>
+        </section>
+        <div class="section-title-row"><div><p class="eyebrow">THE THINGS WE SHARE</p><h2>All our posts</h2></div><button class="button button-outline button-small" id="refreshButton" type="button">Refresh</button></div>
+        <div id="postsFeed" class="post-list" aria-live="polite"><div class="loading-card">Loading posts…</div></div>
+      </section>
+
+      <section class="view" id="view-prayers">
+        <div class="page-heading">
+          <p class="eyebrow">GROWING TOGETHER IN FAITH</p>
+          <h1>Our Prayer Room</h1>
+          <p>Bring your requests, gratitude, Bible reflections, and testimonies here.</p>
+        </div>
+        <div class="prayer-intro"><span>“</span><div><p>For where two or three gather in my name, there am I with them.</p><small>MATTHEW 18:20</small></div></div>
+        <div id="prayerFeed" class="post-list" aria-live="polite"><div class="loading-card">Loading prayer entries…</div></div>
+        <button class="button" data-go="posts">Write a prayer or reflection ♡</button>
+      </section>
+
+      <section class="view" id="view-memories">
+        <div class="page-heading">
+          <p class="eyebrow">MOMENTS WE WANT TO KEEP</p>
+          <h1>Our Memories</h1>
+          <p>A shared gallery for photographs and little moments from our journey.</p>
+        </div>
+        <div class="empty-feature">
+          <div class="empty-feature-icon">♡</div>
+          <h2>Our memories, together</h2>
+          <p>The gallery design is ready. Before photo uploads can work, we need to create and secure the Supabase Storage bucket named <strong>memories</strong>, then connect its upload and viewing permissions to your two accounts.</p>
+          <span class="feature-status">PHOTO STORAGE SETUP NEEDED</span>
+        </div>
+      </section>
+
+      <section class="view" id="view-notifications">
+        <div class="page-heading">
+          <p class="eyebrow">DON'T MISS A LITTLE THING</p>
+          <h1>Notifications</h1>
+          <p>Updates when the other person shares or comments.</p>
+        </div>
+        <div id="fullNotificationList" class="notification-page-list"><div class="loading-card">Loading notifications…</div></div>
+      </section>
+
+      <section class="view" id="view-profile">
+        <div class="page-heading">
+          <p class="eyebrow">A SPACE FOR BOTH OF US</p>
+          <h1>Our Profile</h1>
+          <p>Your private account details for this shared space.</p>
+        </div>
+        <div class="profile-card card">
+          <div class="avatar large" id="largeAvatar">♡</div>
+          <h2 id="profileDisplayName">Member</h2>
+          <p id="profileDisplayEmail" class="muted"></p>
+          <p class="profile-note">This workspace is intended for the two approved members of Our Little World.</p>
+        </div>
+      </section>
+
+      <p class="global-message" id="globalMessage" role="status" aria-live="polite"></p>
+      <footer class="workspace-footer">“Encourage one another and build each other up.” · 1 Thessalonians 5:11</footer>
+    </section>
+  </main>
+  <script type="module" src="./shared-space.js"></script>
+</body>
+</html>

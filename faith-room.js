@@ -167,13 +167,13 @@ async function handleAuth(mode) {
   }
 }
 
-$("signUpButton").addEventListener("click", () => handleAuth("signup"));
 
-$("signOutButton").addEventListener("click", async () => {
-  const { error } = await supabase.auth.signOut();
-  if (error) setMessage(authMessage, error.message, "error");
-  else showSignedOut();
+authForm.addEventListener("submit", event => {
+  event.preventDefault();
+  handleAuth("signin");
 });
+
+$("signUpButton").addEventListener("click", () => handleAuth("signup"));
 
 
 entryForm.addEventListener("submit", async event => {

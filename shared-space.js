@@ -1529,7 +1529,9 @@ function subscribeToChanges() {
 
   notificationChannel = supabase.channel(`shared-space-notifications-${currentUser.id}`)
     .on("postgres_changes", {
-      event: "INSERT", schema: "public", table: "prayer_notifications",
+      event: "INSERT",
+      schema: "public",
+      table: "prayer_notifications",
       filter: `recipient_id=eq.${currentUser.id}`
     }, () => loadNotifications(true))
     .subscribe();
@@ -1537,52 +1539,62 @@ function subscribeToChanges() {
 
 $("signOutButton").addEventListener("click", async () => {
   $("signOutButton").disabled = true;
+
   const { error } = await supabase.auth.signOut();
+
   if (error) {
     setMessage(`Could not sign out: ${error.message}`, "error");
     $("signOutButton").disabled = false;
     return;
   }
-  window.location.replace("./Faitha&Pryars.html");
+
+  window.location.replace("./");
 });
 
 async function initialize() {
   const { data, error } = await supabase.auth.getSession();
+
   if (error) {
     setMessage(`Authentication error: ${error.message}`, "error");
-    window.location.replace("./Faitha&Pryars.html");
+    window.location.replace("./");
     return;
   }
 
   const user = data.session?.user;
+
   console.log("SHARED SPACE AUTH CHECK:", {
-  hasSession: !!data.session,
-  userExists: !!user,
-  approvedMember: !!user && APPROVED_MEMBER_IDS.has(user.id),
-  authError: error?.message || null
-});
+    hasSession: !!data.session,
+    userExists: !!user,
+    approvedMember: !!user && APPROVED_MEMBER_IDS.has(user.id),
+    authError: error?.message || null
+  });
 
   if (!user || !APPROVED_MEMBER_IDS.has(user.id)) {
     if (user) await supabase.auth.signOut();
-    window.location.replace("./Faitha&Pryars.html");
+    window.location.replace("./");
     return;
   }
 
   currentUser = user;
   setMemberDetails(user);
+
   await refreshAll();
   await loadNotifications(true);
   subscribeToChanges();
 
-  // If the session expires or the user signs out in another tab, leave the dashboard.
   supabase.auth.onAuthStateChange((event, session) => {
-    if (event === "SIGNED_OUT" || !session?.user || !APPROVED_MEMBER_IDS.has(session.user.id)) {
-      window.location.replace("./Faitha&Pryars.html");
+    if (
+      event === "SIGNED_OUT" ||
+      !session?.user ||
+      !APPROVED_MEMBER_IDS.has(session.user.id)
+    ) {
+      window.location.replace("./");
     }
   });
 }
 
 initialize();
+
 
 
 

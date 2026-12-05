@@ -132,38 +132,41 @@ async function handleAuth(mode) {
     return;
   }
 
-  $("signInButton").disabled = true;
-  $("signUpButton").disabled = true;
-
   try {
     let result;
+
     if (mode === "signup") {
       result = await supabase.auth.signUp({ email, password });
-      if (result.error) throw result.error;
-      if (result.data.session) {
-        await showRoom(result.data.user);
-      } else {
-        setMessage(authMessage, "Account created. Check your email to confirm your address, then sign in.", "success");
-      }
-} else {
-  result = await supabase.auth.signInWithPassword({ email, password });
-  if (result.error) throw result.error;
 
-  window.location.replace("./shared-space.html");
-}
+      if (result.error) throw result.error;
+
+      if (result.data.session) {
+        window.location.replace("./shared-space.html");
+      } else {
+        setMessage(
+          authMessage,
+          "Account created. Check your email to confirm your address, then sign in.",
+          "success"
+        );
+      }
+
+    } else {
+      result = await supabase.auth.signInWithPassword({ email, password });
+
+      if (result.error) throw result.error;
+
+      window.location.replace("./shared-space.html");
+    }
 
   } catch (error) {
     setMessage(authMessage, error.message || "Authentication failed.", "error");
+
   } finally {
     $("signInButton").disabled = false;
     $("signUpButton").disabled = false;
   }
 }
 
-authForm.addEventListener("submit", event => {
-  event.preventDefault();
-  handleAuth("signin");
-});
 $("signUpButton").addEventListener("click", () => handleAuth("signup"));
 
 $("signOutButton").addEventListener("click", async () => {
@@ -706,27 +709,16 @@ function subscribeToChanges() {
 }
 
 async function initialize() {
-  const { data: { session }, error } = await supabase.auth.getSession();
+  const { error } = await supabase.auth.getSession();
 
   if (error) {
     setMessage(authMessage, error.message, "error");
     return;
   }
 
-  if (session?.user) {
-    window.location.replace("./shared-space.html");
-    return;
-  }
-
+  // Always display the login page first,
+  // even if Supabase finds an existing session.
   showSignedOut();
-
-  supabase.auth.onAuthStateChange((_event, session) => {
-    if (session?.user) {
-      window.location.replace("./shared-space.html");
-    } else {
-      showSignedOut();
-    }
-  });
 }
 
 initialize();

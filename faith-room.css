@@ -12,14 +12,14 @@
   --white: #ffffff;
   --shadow: 0 14px 40px rgba(65, 43, 51, .09);
 }
-* { box-sizing: border-box; }
 body {
   margin: 0;
-  background: #fbf6f4;
+  background: #FBF6F4;
   color: var(--ink);
   font-family: "DM Sans", sans-serif;
   line-height: 1.65;
 }
+
 button, input, textarea, select { font: inherit; }
 button { cursor: pointer; }
 [hidden] { display: none !important; }

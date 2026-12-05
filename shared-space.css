@@ -14,7 +14,14 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; background: #fbf6f4; color: var(--ink); font-family: "DM Sans", sans-serif; line-height: 1.6; }
+body {
+  margin: 0;
+  background: #FBF6F4;
+  color: var(--ink);
+  font-family: "DM Sans", sans-serif;
+  line-height: 1.65;
+}
+
 button, input, textarea, select { font: inherit; }
 button { cursor: pointer; }
 .app-topbar { min-height: 72px; padding: 10px max(3vw, 18px); display:flex; align-items:center; justify-content:space-between; gap:15px; background:rgba(255,255,255,.96); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:30; backdrop-filter:blur(12px); }

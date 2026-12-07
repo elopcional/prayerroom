@@ -108,58 +108,52 @@ async function showRoom(user) {
     subscribeToChanges();
 }
 
-function showSignedOut() {
-  currentUser = null;
-  authSection.hidden = false;
-  roomSection.hidden = true;
-  notificationWrap.hidden = true;
-  $("signedInLabel").hidden = true;
-  $("signOutButton").hidden = true;
-  notificationPanel.hidden = true;
-  if (roomChannel) supabase.removeChannel(roomChannel);
-  if (notificationChannel) supabase.removeChannel(notificationChannel);
-  roomChannel = null;
-  notificationChannel = null;
-}
-
 async function handleAuth(mode) {
   const email = $("authEmail").value.trim();
   const password = $("authPassword").value;
+
   setMessage(authMessage, "");
 
   if (!email || !password) {
-    setMessage(authMessage, "Enter your email and password.", "error");
+    setMessage(authMessage, "Access denied.", "error");
+    return;
+  }
+
+  // Public registration is not permitted.
+  if (mode === "signup") {
+    setMessage(authMessage, "Access denied.", "error");
     return;
   }
 
   try {
-    let result;
+    const { data, error } =
+      await supabase.auth.signInWithPassword({
+        email,
+        password
+      });
 
-    if (mode === "signup") {
-      result = await supabase.auth.signUp({ email, password });
-
-      if (result.error) throw result.error;
-
-      if (result.data.session) {
-        window.location.replace("./shared-space.html");
-      } else {
-        setMessage(
-          authMessage,
-          "Account created. Check your email to confirm your address, then sign in.",
-          "success"
-        );
-      }
-
-    } else {
-      result = await supabase.auth.signInWithPassword({ email, password });
-
-      if (result.error) throw result.error;
-
-      window.location.replace("./shared-space.html");
+    // Invalid credentials or failed authentication.
+    if (error || !data.user) {
+      setMessage(authMessage, "Access denied.", "error");
+      return;
     }
 
+    // Only your two approved members are allowed.
+    if (!APPROVED_MEMBER_IDS.includes(data.user.id)) {
+
+      // Remove the unauthorized local session.
+      await supabase.auth.signOut({ scope: "local" });
+
+      setMessage(authMessage, "Access denied.", "error");
+      return;
+    }
+
+    // Authorized user.
+    window.location.replace("./shared-space.html");
+
   } catch (error) {
-    setMessage(authMessage, error.message || "Authentication failed.", "error");
+    console.error("Authentication error:", error);
+    setMessage(authMessage, "Access denied.", "error");
 
   } finally {
     $("signInButton").disabled = false;

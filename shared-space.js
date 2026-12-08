@@ -1,5 +1,51 @@
 import { supabase } from "./supabase.js";
 
+let currentUser = null;
+let entriesCache = [];
+let notificationTableAvailable = true;
+
+const ENTRY_LABELS = {
+  message: "Personal message",
+  prayer: "Prayer request",
+  bible_reflection: "Bible reflection",
+  gratitude: "Gratitude",
+  testimony: "Testimony"
+};
+const FAITH_REACTIONS = [
+  { type: "like", label: "Like", emoji: "👍" },
+  { type: "dislike", label: "Dislike", emoji: "👎" },
+  { type: "love", label: "Love", emoji: "❤️" },
+  { type: "laugh", label: "Laugh", emoji: "😂" },
+  { type: "cry", label: "Sad", emoji: "😢" },
+  { type: "surprised", label: "Surprised", emoji: "😮" },
+  { type: "angry", label: "Angry", emoji: "😡" }
+];
+function setMessage(message, type = "") {
+  const element = $("globalMessage");
+
+  if (!element) return;
+
+  element.textContent = message;
+  element.className = `global-message ${type}`;
+}
+function escapeHTML(value = "") {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+function formatDate(value) {
+  return new Intl.DateTimeFormat(undefined, {
+    dateStyle: "medium",
+    timeStyle: "short"
+  }).format(new Date(value));
+}
+
+const $ = (id) => document.getElementById(id);
+
 const APPROVED_MEMBER_IDS = new Set([
   "2220ca7b-3042-4d16-bfcb-f492c03fdd52",
   "5ada8bcb-85ac-4708-81f6-0f12c0b6f6e6"
@@ -299,50 +345,6 @@ if (profileForm) {
       saveButton.disabled = false;
     }
   });
-}
-
-
-const $ = (id) => document.getElementById(id);
-const FAITH_REACTIONS = [
-  { type: "like", emoji: "👍", label: "Like" },
-  { type: "dislike", emoji: "👎", label: "Dislike" },
-  { type: "love", emoji: "❤️", label: "Love" },
-  { type: "laugh", emoji: "😂", label: "Laugh" },
-  { type: "cry", emoji: "😢", label: "Cry" },
-  { type: "surprised", emoji: "😮", label: "Surprised" },
-  { type: "angry", emoji: "😡", label: "Angry" }
-];
-const ENTRY_LABELS = {
-  prayer: "Prayer request",
-  bible_reflection: "Bible reflection",
-  gratitude: "Gratitude",
-  testimony: "Testimony",
-  message: "Personal message"
-};
-
-let currentUser = null;
-let editingEntryId = null;
-let entriesCache = [];
-let roomChannel = null;
-let notificationChannel = null;
-let notificationTableAvailable = true;
-
-function escapeHTML(value = "") {
-  return String(value).replace(/[&<>"']/g, (char) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  })[char]);
-}
-
-function formatDate(value) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
-  return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(date);
-}
-
-function setMessage(message, type = "") {
-  const target = $("globalMessage");
-  target.textContent = message;
-  target.className = `global-message ${type}`;
 }
 
 function getDisplayName() {

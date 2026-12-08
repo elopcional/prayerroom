@@ -5,6 +5,9 @@ let entriesCache = [];
 let notificationTableAvailable = true;
 let roomChannel = null;
 let notificationChannel = null;
+let presenceChannel = null;
+let presenceProfiles = [];
+let presenceVisits = [];
 
 const ENTRY_LABELS = {
   message: "Personal message",
@@ -45,6 +48,194 @@ function formatDate(value) {
     timeStyle: "short"
   }).format(new Date(value));
 }
+
+
+function formatLastEntered(value) {
+  if (!value) return "Last entered: Not yet recorded";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return "Last entered: Unknown";
+  }
+
+  const now = new Date();
+  const isToday = date.toDateString() === now.toDateString();
+
+  const yesterday = new Date(now);
+  yesterday.setDate(yesterday.getDate() - 1);
+
+  const isYesterday = date.toDateString() === yesterday.toDateString();
+
+  let dayLabel = new Intl.DateTimeFormat(undefined, {
+    dateStyle: "medium"
+  }).format(date);
+
+  if (isToday) dayLabel = "Today";
+  if (isYesterday) dayLabel = "Yesterday";
+
+  const timeLabel = new Intl.DateTimeFormat(undefined, {
+    hour: "numeric",
+    minute: "2-digit"
+  }).format(date);
+
+  return `Last entered: ${dayLabel}, ${timeLabel}`;
+}
+
+function renderPresencePanel() {
+  const container = $("presenceMembers");
+
+  if (!container) return;
+
+  const state = presenceChannel?.presenceState() || {};
+
+  container.replaceChildren();
+
+  for (const memberId of APPROVED_MEMBER_IDS) {
+    const profile = presenceProfiles.find(
+      item => item.user_id === memberId
+    );
+
+    const isOnline = Object.entries(state).some(([key, metas]) =>
+      key === memberId ||
+      (Array.isArray(metas) &&
+        metas.some(meta => meta.user_id === memberId))
+    );
+
+    const name =
+      profile?.display_name ||
+      profile?.full_name ||
+      (memberId === currentUser?.id
+        ? currentUser.email
+        : "Our member");
+
+    const visit = presenceVisits.find(
+      item => item.user_id === memberId
+    );
+
+    const card = document.createElement("article");
+    card.className = "presence-member-card";
+
+    const dot = document.createElement("span");
+    dot.className = `presence-dot${isOnline ? " online" : ""}`;
+    dot.setAttribute("aria-label", isOnline ? "Online" : "Offline");
+
+    const info = document.createElement("div");
+    info.className = "presence-member-info";
+
+    const nameElement = document.createElement("strong");
+    nameElement.className = "presence-member-name";
+    nameElement.textContent = name;
+
+    const status = document.createElement("span");
+    status.className = `presence-status${isOnline ? " online" : ""}`;
+    status.textContent = isOnline ? "Online now" : "Offline";
+
+    const lastEntered = document.createElement("span");
+    lastEntered.className = "presence-last-entered";
+    lastEntered.textContent = formatLastEntered(
+      visit?.last_entered_at
+    );
+
+    info.append(nameElement, status, lastEntered);
+    card.append(dot, info);
+    container.appendChild(card);
+  }
+}
+
+
+async function loadPresenceData() {
+  if (!currentUser) return;
+
+  try {
+    const [profilesResult, visitsResult] = await Promise.all([
+      supabase
+        .from("couple_profiles")
+        .select("user_id, display_name, full_name"),
+
+      supabase
+        .from("room_visits")
+        .select("user_id, last_entered_at")
+    ]);
+
+    if (profilesResult.error) throw profilesResult.error;
+    if (visitsResult.error) throw visitsResult.error;
+
+    presenceProfiles = profilesResult.data || [];
+    presenceVisits = visitsResult.data || [];
+
+    renderPresencePanel();
+
+  } catch (error) {
+    console.error("Could not load presence data:", error);
+  }
+}
+
+
+async function recordRoomVisit() {
+  if (!currentUser) return;
+
+  const { error } = await supabase
+    .from("room_visits")
+    .upsert(
+      {
+        user_id: currentUser.id,
+        last_entered_at: new Date().toISOString()
+      },
+      {
+        onConflict: "user_id"
+      }
+    );
+
+  if (error) {
+    console.error("Could not record room visit:", error);
+    throw error;
+  }
+}
+
+
+async function subscribeToPresence() {
+  if (!currentUser) return;
+
+  if (presenceChannel) {
+    await supabase.removeChannel(presenceChannel);
+  }
+
+  presenceChannel = supabase.channel("shared-space-presence", {
+    config: {
+      presence: {
+        key: currentUser.id
+      }
+    }
+  });
+
+  presenceChannel
+    .on("presence", { event: "sync" }, () => {
+      renderPresencePanel();
+    })
+    .on("presence", { event: "join" }, () => {
+      renderPresencePanel();
+    })
+    .on("presence", { event: "leave" }, () => {
+      renderPresencePanel();
+    })
+    .subscribe(async (status) => {
+      if (status === "SUBSCRIBED") {
+        const { error } = await presenceChannel.track({
+          user_id: currentUser.id,
+          online_at: new Date().toISOString()
+        });
+
+        if (error) {
+          console.error("Could not register live presence:", error);
+        }
+
+        renderPresencePanel();
+      }
+    });
+}
+
+
 
 const $ = (id) => document.getElementById(id);
 
@@ -1630,7 +1821,7 @@ function subscribeToChanges() {
       }
     )
 
-    // New memory photographs
+        // New memory photographs
     .on(
       "broadcast",
       { event: "memory-uploaded" },
@@ -1640,6 +1831,18 @@ function subscribeToChanges() {
         }
       }
     )
+
+    // Last-entered timestamps
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "room_visits"
+      },
+      () => loadPresenceData()
+    )
+
     .subscribe((status) => {
       console.log("Shared-space Realtime status:", status);
     });
@@ -1708,6 +1911,17 @@ async function initialize() {
   await refreshAll();
   await loadNotifications(true);
   subscribeToChanges();
+
+
+  // Start live presence and record this visit.
+  try {
+    await recordRoomVisit();
+  } catch (error) {
+    console.error("Could not record room entry:", error);
+  }
+
+  await loadPresenceData();
+  await subscribeToPresence();
 
   supabase.auth.onAuthStateChange((event, session) => {
     if (
@@ -1890,3 +2104,4 @@ document.addEventListener("click", async (event) => {
     button.disabled = false;
   }
 });
+

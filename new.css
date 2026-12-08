@@ -1,0 +1,97 @@
+
+/* ==========================================
+   OUR LITTLE WORLD — LIVE PRESENCE
+========================================== */
+
+.presence-panel {
+  margin: 24px 0;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #eee4e8;
+  border-radius: 18px;
+  box-shadow: 0 5px 20px rgba(80, 50, 60, 0.04);
+}
+
+.presence-heading {
+  margin-bottom: 18px;
+}
+
+.presence-heading .eyebrow {
+  margin-bottom: 5px;
+}
+
+.presence-heading h2 {
+  margin: 0;
+  color: #684d55;
+  font-size: 1.35rem;
+}
+
+.presence-members {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.presence-member-card {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+  padding: 16px;
+  background: #fcf9fa;
+  border: 1px solid #f0e7eb;
+  border-radius: 14px;
+}
+
+.presence-dot {
+  flex: 0 0 11px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #a6a6a6;
+}
+
+.presence-dot.online {
+  background: #35a66b;
+  box-shadow: 0 0 0 4px rgba(53, 166, 107, 0.12);
+}
+
+.presence-member-info {
+  min-width: 0;
+}
+
+.presence-member-name {
+  display: block;
+  margin-bottom: 4px;
+  color: #49373e;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.presence-status {
+  display: block;
+  margin-bottom: 5px;
+  color: #888;
+  font-size: 0.88rem;
+}
+
+.presence-status.online {
+  color: #278653;
+}
+
+.presence-last-entered {
+  display: block;
+  color: #91858a;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 650px) {
+  .presence-panel {
+    padding: 18px;
+  }
+
+  .presence-members {
+    grid-template-columns: 1fr;
+  }
+}

@@ -3,6 +3,8 @@ import { supabase } from "./supabase.js";
 let currentUser = null;
 let entriesCache = [];
 let notificationTableAvailable = true;
+let roomChannel = null;
+let notificationChannel = null;
 
 const ENTRY_LABELS = {
   message: "Personal message",
@@ -1501,9 +1503,24 @@ if (memoryForm) {
       memoryForm.reset();
       memoryFileNames.textContent = "No photographs selected yet.";
 
-      setMemoryMessage("Your photographs have been uploaded! ♡", "success");
+    setMemoryMessage("Your photographs have been uploaded! ♡", "success");
 
-      await loadMemories();
+// Notify the other member that new memories are available.
+if (roomChannel) {
+  const { error: broadcastError } = await roomChannel.send({
+    type: "broadcast",
+    event: "memory-uploaded",
+    payload: {
+      uploadedBy: currentUser.id
+    }
+  });
+
+  if (broadcastError) {
+    console.error("Memory broadcast failed:", broadcastError);
+  }
+}
+
+await loadMemories();
 
     } catch (error) {
       console.error("Memory upload failed:", error);
@@ -1519,25 +1536,133 @@ if (memoryForm) {
   });
 }
 
-
 function subscribeToChanges() {
-  if (roomChannel) supabase.removeChannel(roomChannel);
-  if (notificationChannel) supabase.removeChannel(notificationChannel);
+  if (roomChannel) {
+    supabase.removeChannel(roomChannel);
+    roomChannel = null;
+  }
 
-  roomChannel = supabase.channel("shared-space-live")
-    .on("postgres_changes", { event: "INSERT", schema: "public", table: "faith_entries" }, () => refreshAll())
-    .on("postgres_changes", { event: "INSERT", schema: "public", table: "faith_comments" }, () => refreshAll())
-    .subscribe();
+  if (notificationChannel) {
+    supabase.removeChannel(notificationChannel);
+    notificationChannel = null;
+  }
 
-  notificationChannel = supabase.channel(`shared-space-notifications-${currentUser.id}`)
-    .on("postgres_changes", {
-      event: "INSERT",
-      schema: "public",
-      table: "prayer_notifications",
-      filter: `recipient_id=eq.${currentUser.id}`
-    }, () => loadNotifications(true))
-    .subscribe();
+  roomChannel = supabase
+    .channel("shared-space-live")
+
+    // Posts and prayer comments
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "faith_entries"
+      },
+      () => refreshAll()
+    )
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "faith_comments"
+      },
+      () => refreshAll()
+    )
+
+    // Prayer comment reactions
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "faith_comment_reactions"
+      },
+      () => {
+        if ($("view-prayers")?.classList.contains("active")) {
+          loadPrayerEntriesOnly();
+        }
+      }
+    )
+
+    // Profile changes
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "couple_profiles"
+      },
+      () => {
+        if ($("view-profile")?.classList.contains("active")) {
+          loadOurProfiles();
+        }
+      }
+    )
+
+    // Memory comments
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "memory_comments"
+      },
+      () => {
+        if ($("view-memories")?.classList.contains("active")) {
+          loadMemories();
+        }
+      }
+    )
+
+    // Memory comment reactions
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "memory_comment_reactions"
+      },
+      () => {
+        if ($("view-memories")?.classList.contains("active")) {
+          loadMemories();
+        }
+      }
+    )
+
+    // New memory photographs
+    .on(
+      "broadcast",
+      { event: "memory-uploaded" },
+      () => {
+        if ($("view-memories")?.classList.contains("active")) {
+          loadMemories();
+        }
+      }
+    )
+    .subscribe((status) => {
+      console.log("Shared-space Realtime status:", status);
+    });
+
+  // Notifications for the signed-in member
+  notificationChannel = supabase
+    .channel(`shared-space-notifications-${currentUser.id}`)
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "prayer_notifications",
+        filter: `recipient_id=eq.${currentUser.id}`
+      },
+      () => loadNotifications(true)
+    )
+    .subscribe((status) => {
+      console.log("Notification Realtime status:", status);
+    });
 }
+
+
 
 $("signOutButton").addEventListener("click", async () => {
   $("signOutButton").disabled = true;

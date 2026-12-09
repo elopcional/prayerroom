@@ -1,6 +1,7 @@
 import { supabase } from "./supabase.js";
 
 let currentUser = null;
+let editingEntryId = null;
 let entriesCache = [];
 let notificationTableAvailable = true;
 let roomChannel = null;
@@ -616,6 +617,9 @@ async function loadMemoryComments(memoryPath, container) {
     }
 
     reactions = reactionData || [];
+
+    console.log("Loaded Prayer Room comment IDs:", commentIds);
+    console.log("Loaded Prayer Room reaction data:", reactionData);
   }
 
   // 3. Group reactions by comment
@@ -1032,6 +1036,7 @@ function renderPrayerFeed(groupedComments) {
 
 
 async function loadPrayerEntriesOnly() {
+  console.log("STEP A: loadPrayerEntriesOnly STARTED");
   const ids = entriesCache
     .filter(entry => entry.entry_type !== "message")
     .map(entry => entry.id);
@@ -1098,6 +1103,25 @@ async function loadPrayerEntriesOnly() {
 
     reactionsByComment.get(key).push(reaction);
   });
+
+  // TEMPORARY DEBUGGING
+console.log("========== REACTION DIAGNOSTICS ==========");
+
+console.log("Comment IDs:", commentIds);
+
+console.log("Raw reactions from Supabase:", reactions);
+
+console.log(
+  "Reactions grouped by comment:",
+  Object.fromEntries(reactionsByComment)
+);
+
+console.log(
+  "Reactions for comment 7:",
+  reactionsByComment.get("7") || []
+);
+
+console.log("==========================================");
 
   // 5. Render Prayer Room entries with comments and reactions
   $("prayerFeed").innerHTML = entriesCache
